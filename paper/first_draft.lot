@@ -1,0 +1,22 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces \xpg@aux {}{english}\ignorespaces Summary of AMI Network Tier Characteristics}}{13}{table.caption.12}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces \xpg@aux {}{english}\ignorespaces Summary of Supervised Anomaly Detection Studies}}{17}{table.caption.13}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces \xpg@aux {}{english}\ignorespaces Summary of Unsupervised Anomaly Detection Studies}}{19}{table.caption.14}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces \xpg@aux {}{english}\ignorespaces Research Gap Summary: Existing Studies vs.\ Proposed System}}{24}{table.caption.15}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces \xpg@aux {}{english}\ignorespaces AMI Network Layers and Their Characteristics}}{28}{table.caption.16}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces \xpg@aux {}{english}\ignorespaces Raspberry Pi 4 Model B Hardware Specifications}}{29}{table.caption.17}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces \xpg@aux {}{english}\ignorespaces Comparison of IoT Communication Protocols for Smart Metering}}{31}{table.caption.18}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces \xpg@aux {}{english}\ignorespaces Comparison of Stage 1 (Supervised) Algorithms for Daily Anomaly Detection}}{36}{table.caption.19}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces \xpg@aux {}{english}\ignorespaces Comparison of Stage 2 (Unsupervised) Algorithms for Periodic Anomaly Detection}}{36}{table.caption.20}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces \xpg@aux {}{english}\ignorespaces Kaggle Smart Meter Dataset Fields and Descriptions}}{37}{table.caption.21}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces \xpg@aux {}{english}\ignorespaces Software Tools and Libraries Used in Implementation}}{41}{table.caption.22}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces \xpg@aux {}{english}\ignorespaces Kaggle Smart Meter Dataset: Post-Preprocessing Statistics}}{42}{table.caption.23}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces \xpg@aux {}{english}\ignorespaces Performance Comparison of Supervised ML Algorithms for Daily Anomaly Detection}}{43}{table.caption.24}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces \xpg@aux {}{english}\ignorespaces Confusion Matrix for Random Forest (Best Stage 1 Algorithm)}}{44}{table.caption.25}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces \xpg@aux {}{english}\ignorespaces Performance Comparison of Unsupervised Algorithms for Periodic Anomaly Detection}}{45}{table.caption.26}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces \xpg@aux {}{english}\ignorespaces Simulated System Resource Utilisation During Integrated Operation}}{47}{table.caption.27}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces \xpg@aux {}{english}\ignorespaces Systematic Comparison of Proposed System with Related Literature}}{49}{table.caption.28}%
+\addvspace {10\p@ }

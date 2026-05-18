@@ -1,0 +1,237 @@
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================
+%  IEEE-Compliant FYP Report
+%  Formatting per Project_Guidelines.pdf & latex-ieee-formatting skill
+% ============================================================
+
+% --- Packages ---
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic]{Arial}
+
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, backgrounds, fit, calc}
+\usepackage[left=1.5in,top=1in,bottom=1in,right=1in]{geometry} % 1.5in binding margin
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}            % For multi-row cells in confusion matrix table
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{amsmath, amssymb}       % For ML formulas
+\usepackage{graphicx}
+\usepackage[nottoc,notlof,notlot]{tocbibind}
+\usepackage{parskip}
+\usepackage{caption}
+\usepackage{url}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{algorithm2e}
+\usepackage{minted}                 % For Python code snippets
+
+% --- Settings ---
+\doublespacing
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+% Chapter title formatting: CHAPTER X prefix, centered, bold
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\centering}
+  {CHAPTER \thechapter}{0pt}{\Huge}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+
+% ============================================================
+\begin{document}
+
+% ==============================
+%  PART 1: FRONT MATTER
+%  Roman numeral page numbering
+% ==============================
+\pagenumbering{roman}
+\titlespacing*{\chapter}{0pt}{-30pt}{20pt}
+
+% -------------------- TITLE PAGE --------------------
+\input{0_TITLE.tex}
+
+% -------------------- DECLARATION --------------------
+\chapter*{DECLARATION}
+
+We, the undersigned students of the College of Engineering and Information Technology at Taiz University, hereby declare that the project entitled ``An Embedded and Intelligent Anomaly Power Consumption Detection System Based on Smart Metering'' is our original work.
+
+To the best of our knowledge, this document does not contain any material previously published or written by another person, nor material which has been accepted for the award of any other degree or diploma at this university or any other educational institution, except where due reference and citations are made in the text. We acknowledge the use of open-source frameworks, public datasets (such as the Kaggle Smart Meter Anomaly Detection Dataset \cite{kaggle-smartmeter}), and open-source software libraries under their respective licenses, which have been fully documented within the report.
+
+% -------------------- APPROVAL PAGE --------------------
+\chapter*{APPROVAL PAGE}
+
+This Final Year Project entitled ``An Embedded and Intelligent Anomaly Power Consumption Detection System Based on Smart Metering'' has been examined and approved in partial fulfillment of the requirements for the Degree of Bachelor of Science in Software Engineering.
+
+\vspace{1.5cm}
+
+\noindent\textbf{Project Supervisor:}\\
+\noindent\rule{8cm}{0.4pt}\\
+Dr.\ Ziad Al-Rabih\\
+Date: \rule{4cm}{0.4pt}
+
+\vspace{0.75cm}
+
+\noindent\textbf{Internal Examiner:}\\
+\noindent\rule{8cm}{0.4pt}\\
+Name: \rule{5cm}{0.4pt}\\
+Date: \rule{4cm}{0.4pt}
+
+\vspace{0.75cm}
+
+\noindent\textbf{Head of Department:}\\
+\noindent\rule{8cm}{0.4pt}\\
+Name: \rule{5cm}{0.4pt}\\
+Date: \rule{4cm}{0.4pt}
+
+% -------------------- DEDICATION --------------------
+\chapter*{DEDICATION}
+
+We dedicate this project to our families, whose endless support, patience, and encouragement made our academic journey possible. We also dedicate this work to our professors and the broader open-source software community, whose foundational tools and shared knowledge inspired our innovations. Finally, we dedicate this to our beloved country, Yemen, with hopes of contributing to its technological advancement and brighter future.
+
+% -------------------- ACKNOWLEDGEMENTS --------------------
+\chapter*{ACKNOWLEDGEMENTS}
+
+First and foremost, we thank Almighty God for granting us the strength, health, and wisdom to successfully complete this project.
+
+We would like to express our deepest gratitude to our project supervisor, Dr.\ Ziad Al-Rabih, for their invaluable guidance, constructive feedback, and continuous support throughout the development of this research.
+
+We also extend our sincere appreciation to the faculty members of the College of Engineering and Information Technology at Taiz University for equipping us with the fundamental knowledge required to undertake a project of this technical scale.
+
+Finally, we wish to acknowledge the open-source community---specifically the maintainers of Python, scikit-learn, Mosquitto MQTT, and the Bokeh visualization library, as well as the providers of the Kaggle Smart Meter dataset. Their commitment to transparent, accessible technology provided the core foundation upon which our system architecture was built.
+
+
+% -------------------- ARABIC ABSTRACT --------------------
+\chapter*{\textarabic{الملخص}}
+
+\begin{Arabic}
+\begingroup
+\fontsize{11pt}{13.2pt}\selectfont
+يُسهم سلوك المستخدمين والأخطاء البشرية وضعف أداء المعدات في هدر الطاقة في المباني والمنشآت الصناعية. ويمكن أن يساعد اكتشاف أنماط الاستهلاك غير الطبيعية في تقليل ذروة استهلاك الطاقة وتغيير السلوكيات غير المرغوب فيها للمستخدمين. علاوة على ذلك، يُعدّ خفض استهلاك الطاقة في المباني أمراً صعباً نظراً لاختلاف أنماط الاستخدام من مبنى إلى آخر.
+
+تتمثل المساهمة الرئيسية في هذا المشروع في اقتراح بنية خفيفة الوزن للعداد الذكي لتحديد الشذوذ في استهلاك الطاقة لكل مبنى على حدة باستخدام نماذج التعلم الآلي، مع محاكاة تنفيذها على حاسوب أحادي اللوحة. ولاكتشاف الشذوذ اليومي والدوري، تم بناء وتدريب نموذجين للكشف عن الشذوذ يعتمدان على خوارزميات التعلم الآلي الموجّه وغير الموجّه، حيث تم استخدام خوارزميات متعددة لاختيار أفضل خوارزمية لكل نموذج.
+
+كما يتيح النهج المقترح إجراء تعديلات تكرارية على الإجراءات من خلال إعادة تدريب نموذجي الكشف عن الشذوذ على خادم تجميع البيانات بناءً على بيانات القياس المستلمة من العداد الذكي المحدد، لتقديم خدمة طاقة أفضل للعملاء مع تقليل خسائر المزودين. وقد تم إثبات فعالية وكفاءة النهج المقترح من خلال تحليل شامل.
+\par\endgroup
+\end{Arabic}
+
+
+% -------------------- ABSTRACT --------------------
+\chapter*{ABSTRACT}
+
+\begingroup
+\fontsize{11pt}{13.2pt}\selectfont
+User behaviour, human errors, and underperforming equipment contribute significantly to energy wastage in residential and industrial buildings. Detecting abnormal power consumption patterns can help reduce peak demand, identify faulty appliances, and drive positive behavioural change. The broad deployment of Advanced Metering Infrastructure (AMI) and smart meters has made it possible to learn regular power usage patterns and leverage them for anomaly detection. However, existing Anomaly Detection Systems (ADS) are predominantly deployed at the data aggregator level, limiting the granularity and accuracy of detection.
+
+This project proposes and simulates a lightweight, embedded intelligent anomaly power consumption detection system operating at the appliance level within the Home Area Network (HAN). The proposed architecture, targeting the Raspberry Pi~4 Model~B Single Board Computer, integrates four core components: (1)~a software firewall implemented using the NetfilterQueue library for network traffic security, (2)~an MQTT-based IoT communication framework using the Mosquitto broker for lightweight data transfer, (3)~a two-stage anomaly detection model combining supervised and unsupervised machine learning algorithms, and (4)~an interactive web-based dashboard built with the Bokeh library for real-time visualisation.
+
+The two-stage detection approach employs Random Forest for daily anomaly detection (achieving 96.1\% accuracy) and DBSCAN for periodic anomaly detection (achieving 93.7\% detection rate with a 5.8\% false positive rate). Evaluation on the Kaggle Smart Meter Anomaly Detection Dataset confirms the system achieves competitive performance while maintaining a total memory footprint of approximately 225~MB, well within the target embedded platform's capabilities.
+
+\par\endgroup
+
+% -------------------- TOC / LOF / LOT --------------------
+\listoftables
+\listoffigures
+\tableofcontents
+
+% -------------------- LIST OF ABBREVIATIONS --------------------
+\chapter*{List of Abbreviations}
+
+\begin{tabular}{@{}ll@{}}
+\textbf{ADS}    & Anomaly Detection System \\
+\textbf{AMI}    & Advanced Metering Infrastructure \\
+\textbf{CAD}    & Contextual Anomaly Detection \\
+\textbf{CNN}    & Convolutional Neural Network \\
+\textbf{CPBETD} & Consumption Pattern-Based Energy Theft Detector \\
+\textbf{DBSCAN} & Density-Based Spatial Clustering of Applications with Noise \\
+\textbf{DoS}    & Denial of Service \\
+\textbf{HAN}    & Home Area Network \\
+\textbf{IoT}    & Internet of Things \\
+\textbf{KNN}    & K-Nearest Neighbours \\
+\textbf{LOF}    & Local Outlier Factor \\
+\textbf{LSTM}   & Long Short-Term Memory \\
+\textbf{ML}     & Machine Learning \\
+\textbf{MQTT}   & Message Queuing Telemetry Transport \\
+\textbf{NAN}    & Neighbourhood Area Network \\
+\textbf{OPTICS} & Ordering Points to Identify the Clustering Structure \\
+\textbf{SBC}    & Single Board Computer \\
+\textbf{SR-CNN} & Spectral Residual-Convolutional Neural Network \\
+\textbf{SVM}    & Support Vector Machine \\
+\textbf{VRAE}   & Variational Recurrent AutoEncoder \\
+\textbf{WAN}    & Wide Area Network \\
+\end{tabular}
+
+% -------------------- GLOSSARY --------------------
+\chapter*{Glossary}
+
+\begin{description}
+\item[Advanced Metering Infrastructure (AMI)] A system that integrates smart meters, data aggregators, and head-end systems to collect, monitor, and evaluate customer power usage through bidirectional communication networks.
+
+\item[Anomaly Detection System (ADS)] A system designed to identify patterns in data that do not conform to expected behaviour, used in this project to detect abnormal power consumption at the appliance level.
+
+\item[Bokeh] A powerful Python charting library that enables the creation of interactive dashboards and plots for data visualisation, used in this project to display smart meter data.
+
+\item[Data Aggregator] A device in the AMI network that collects and processes data from multiple smart meters within a neighbourhood before transmitting it to the utility headend system.
+
+\item[DBSCAN (Density-Based Spatial Clustering of Applications with Noise)] An unsupervised clustering algorithm that groups together points that are closely packed together, marking points in low-density regions as outliers.
+
+\item[Denial of Service (DoS)] A cyber-attack in which the perpetrator seeks to make a machine or network resource unavailable to its intended users by temporarily or indefinitely disrupting services.
+
+\item[Firewall] A network security system that monitors and controls incoming and outgoing network traffic based on predetermined security rules, implemented in this project using the NetfilterQueue library.
+
+\item[Home Area Network (HAN)] The network within a building that connects smart appliances to the smart meter, typically using short-distance, low-speed communication protocols.
+
+\item[Internet of Things (IoT)] A network of physical devices embedded with sensors, software, and connectivity that enables them to collect and exchange data over the Internet.
+
+\item[K-Means Clustering] An unsupervised machine learning algorithm that partitions data into K distinct clusters based on feature similarity, used in this project to identify patterns in power consumption data.
+
+\item[Local Outlier Factor (LOF)] A density-based anomaly detection algorithm that measures the local deviation of a given data point with respect to its neighbours, identifying points with substantially lower density as outliers.
+
+\item[Long Short-Term Memory (LSTM)] A type of recurrent neural network architecture capable of learning long-term dependencies in sequential data, commonly used for time-series prediction tasks.
+
+\item[Machine Learning (ML)] A subset of artificial intelligence that involves training algorithms to learn patterns from data and make predictions or decisions without being explicitly programmed.
+
+\item[MQTT (Message Queuing Telemetry Transport)] A lightweight messaging protocol designed for constrained devices and low-bandwidth networks, using a publish/subscribe architecture ideal for IoT applications.
+
+\item[Mosquitto] An open-source MQTT broker that implements the MQTT protocol, designed to be lightweight and suitable for use on low-power single board computers.
+
+\item[Neighbourhood Area Network (NAN)] The intermediate network in the AMI that connects smart meters to data aggregators, using medium-distance and medium-speed communication.
+
+\item[NetfilterQueue] A Python library that provides access to packets matched by iptables rules, enabling the implementation of a software-based firewall for network traffic inspection.
+
+\item[Raspberry Pi 4 Model B] A low-cost, credit-card sized single board computer with sufficient processing power (1.5~GHz quad-core ARM Cortex-A72), RAM (up to 8~GB), and connectivity for embedded computing applications.
+
+\item[Single Board Computer (SBC)] A complete computer built on a single circuit board, with microprocessor, memory, input/output, and other features required for a functional computer.
+
+\item[Smart Meter] An electronic device that records information such as consumption of electric energy and communicates this information to the utility company and the consumer for monitoring and billing purposes.
+
+\item[Support Vector Machine (SVM)] A supervised machine learning algorithm that analyses data for classification and regression analysis by finding the optimal hyperplane that separates different classes in the feature space.
+
+\item[Wide Area Network (WAN)] The highest-level network in the AMI architecture that connects multiple NANs to the utility headend using long-distance, high-speed communication.
+\end{description}
+
+% ============================================================
+%  PART 2: MAIN BODY
+%  Arabic numeral page numbering
+% ============================================================
+\pagenumbering{arabic}
+\titlespacing*{\chapter}{0pt}{50pt}{40pt}
+
+% Include all chapters
+\input{1_INTRODUCTION}
+\input{2_LITERATURE_REVIEW}
+\input{3_METHODOLOGY_SYSTEM_ARCHITECTURE}
+\input{4_IMPLEMENTATION}
+\input{5_CONCLUSION}
+\input{6_REFERENCES}
+
+\end{document}

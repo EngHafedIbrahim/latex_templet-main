@@ -1,0 +1,199 @@
+% ==================== CHAPTER 2 ====================
+\chapter{LITERATURE REVIEW}
+\clearpage
+
+\section{Introduction to the Chapter}
+
+This chapter presents a systematic and critical review of the existing body of knowledge pertaining to anomaly detection in smart metering and Advanced Metering Infrastructure (AMI). The review is structured thematically: it begins with a theoretical framework that contextualises the domain, proceeds through a chronological examination of key research strands---including statistical, supervised, unsupervised, deep learning, and hybrid approaches---and concludes by identifying the specific research gaps that motivate the work presented in this report. The review draws primarily from peer-reviewed journal articles and conference proceedings published between 2014 and 2022.
+
+\section{Theoretical Framework}
+
+\subsection{Advanced Metering Infrastructure and Smart Grids}
+
+The theoretical foundation of this project rests on the concept of the smart grid---an evolution of the traditional electrical power grid that incorporates digital communication technology, sensors, and automated controls to improve the reliability, efficiency, and sustainability of electricity generation, transmission, and distribution. Within the smart grid, the AMI serves as the data collection and communication backbone, enabling real-time, bidirectional communication between consumers and utilities \cite{sahu2017}.
+
+As defined by Al-Ghaili et al.\ \cite{alghaili2021}, the AMI architecture is organised into three hierarchical network tiers. The HAN connects smart appliances (refrigerators, air conditioners, washing machines) to the local smart meter, typically using short-range, low-power protocols such as ZigBee or Bluetooth. The NAN aggregates data from multiple smart meters within a neighbourhood and transmits it to the data aggregator, often using wireless mesh networks or power-line communication. The WAN connects data aggregators to the utility's central head-end system using fibre optic cables, cellular networks, or satellite links. Each tier has distinct communication range, speed, and security characteristics, as summarised in Table~\ref{tab:ami-network-layers}.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of AMI Network Tier Characteristics}
+\label{tab:ami-network-layers}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Network}} & \textbf{\textit{Range}} & \textbf{\textit{Speed}} & \textbf{\textit{Typical Protocol}} & \textbf{\textit{Primary Risk}} \\
+\midrule
+\textbf{\textit{HAN}} & $<$100 m & Low & ZigBee, Z-Wave, Bluetooth & Physical tampering, DoS \\
+\rowcolor{gray!10}
+\textbf{\textit{NAN}} & $<$10 km & Medium & WiMAX, 4G/LTE, PLC & Man-in-the-middle, spoofing \\
+\textbf{\textit{WAN}} & $>$10 km & High & Fibre, 4G/5G & Large-scale cyber attacks \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Anomaly Detection: Definition and Taxonomy}
+
+In the context of smart metering, an anomaly---or outlier---is any data point or sequence of data points that deviates significantly from the expected normal behaviour of a system \cite{liu2018}. Anomalies in power consumption data can arise from three primary causes: (1)~equipment faults, where a malfunctioning appliance draws abnormally high or low current; (2)~abnormal user behaviour, where consumption patterns deviate from established habits; and (3)~deliberate energy theft, where fraudulent modifications to the metering system result in systematically underreported consumption.
+
+Anomaly detection techniques are broadly classified into three categories based on the availability of labelled training data:
+
+\begin{itemize}
+    \item \textbf{Supervised anomaly detection} requires a labelled dataset in which each sample is marked as either normal or anomalous. Models are trained to learn the discriminating boundary between the two classes. Supervised methods are typically the most accurate when high-quality labelled data is available \cite{jokar2016}.
+    \item \textbf{Unsupervised anomaly detection} does not require labelled data; instead, it learns the structure or density of the normal data distribution and flags observations that deviate significantly from this learned distribution. Unsupervised methods are more flexible but may produce higher false positive rates \cite{hurst2020}.
+    \item \textbf{Semi-supervised anomaly detection} trains exclusively on normal data (without anomalous examples) and uses this one-class model to identify deviations at inference time \cite{dai2022}.
+\end{itemize}
+
+\subsection{The Role of Machine Learning in Energy Anomaly Detection}
+
+The adoption of ML for energy anomaly detection was motivated by the inadequacy of simple threshold-based rules. Rule-based approaches---such as flagging any reading that exceeds a fixed kilowatt-hour threshold---fail to account for the natural variability of consumption across seasons, day types, and occupancy patterns. ML models, by contrast, learn these patterns dynamically from historical data and can adapt to the specific behavioural fingerprint of each building or user \cite{feng2020}. This adaptability is especially important given that power consumption time series are inherently non-stationary: the ``normal'' pattern of a building in winter differs substantially from its summer pattern.
+
+\section{Foundational Anomaly Detection in Smart Grids}
+
+The earliest systematic work on anomaly detection within AMI infrastructure focused on statistical baselines. Al-Ghaili et al.\ \cite{alghaili2021} provided a comprehensive review of anomaly detection techniques in AMI spanning more than a decade of research, identifying a progression from basic statistical thresholding to increasingly sophisticated ML approaches. Their taxonomy revealed that the field had matured significantly in its algorithmic sophistication but had lagged in terms of practical, resource-constrained deployment---a gap that remains relevant to this project.
+
+Feng et al.\ \cite{feng2020} provided a complementary framework specifically addressing anomaly detection in electricity consumption within cloud computing environments. Their work emphasised three critical challenges that any ADS must address: scalability (the ability to process data from millions of meters without linear growth in computational cost), real-time processing (the ability to detect anomalies as they occur rather than in batch post-processing), and sustainability (the ability to maintain detection accuracy over long operational periods as consumption patterns evolve). These three challenges directly informed the design choices of the system proposed in this report.
+
+Liu and Nielsen \cite{liu2018} introduced a scalable, prediction-based online anomaly detection framework specifically designed for smart meter data streams. Their key insight was that the temporal structure of smart meter data---characterised by regularity and periodicity---can serve as a reliable baseline against which anomalies are detected. They proposed sliding window aggregation as a preprocessing technique and demonstrated that prediction errors derived from simple autoregressive models can effectively identify anomalous consumption intervals. This work established the conceptual foundation for treating anomaly detection as a deviation-from-prediction problem rather than a pure classification problem.
+
+\section{Supervised Machine Learning Approaches}
+
+\subsection{Support Vector Machines for Energy Theft Detection}
+
+The application of supervised learning to smart meter anomaly detection was pioneered by Jokar et al.\ \cite{jokar2016}, who proposed the Consumption Pattern-Based Energy Theft Detector (CPBETD). Their approach was motivated by the observation that energy theft---a significant economic and infrastructure problem for utilities---produces characteristic consumption patterns that are statistically distinguishable from legitimate usage. Using the Irish Smart Energy Trial dataset (comprising over 4,000 residential meters), they trained a Support Vector Machine (SVM) classifier on features derived from meter readings, including daily consumption profiles, peak-to-average ratios, and day-of-week patterns. The SVM with a radial basis function (RBF) kernel achieved an accuracy of 95\% and a detection rate of 94\%, demonstrating the viability of supervised classification for meter anomaly detection.
+
+A critical observation from Jokar et al.'s work is that SVM performance is highly sensitive to the quality of the feature engineering step. Their manually crafted features---which required domain expertise about typical household consumption patterns---contributed substantially to the model's performance. This observation implies that naive application of raw meter readings as features would yield significantly inferior results.
+
+\subsection{Statistical Forensics Against Data Falsification}
+
+Bhattacharjee et al.\ \cite{bhattacharjee2017} extended the supervised approach to address data falsification threats in AMI, rather than energy theft alone. They identified four distinct forms of data falsification that an adversary could introduce into smart meter readings: conflict attacks (inserting contradictory readings), camouflage attacks (mimicking normal consumption to conceal theft), deductive attacks (inferring and manipulating specific usage periods), and additive attacks (systematically inflating or deflating reported values). Using the Pecan Street dataset---a publicly available dataset from the Pecan Street Research Institute containing minute-level consumption readings from several hundred residential buildings in Texas---they applied statistical hypothesis testing techniques to achieve a detection rate of 98\% with only 7\% false positives. Their high detection rate was partly attributable to the clear statistical signatures of the falsification patterns they studied.
+
+\subsection{Neural Networks for Supervised Anomaly Classification}
+
+Garc{\'i}a et al.\ \cite{garcia2018} experimentally compared supervised and unsupervised neural network architectures for identifying anomalous electricity consumption behaviour. Their study, conducted using a dataset of commercial building consumption readings, found that supervised neural networks consistently outperformed their unsupervised counterparts when labelled training data was available, achieving anomaly identification rates that were 15--20 percentage points higher. This finding reinforces the value of supervised approaches when ground-truth labels can be obtained, while simultaneously confirming that unsupervised methods retain utility in label-scarce scenarios.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of Supervised Anomaly Detection Studies}
+\label{tab:supervised-summary}
+\begin{tabularx}{\textwidth}{XXXXXX}
+\toprule
+\textbf{\textit{Study}} & \textbf{\textit{Method}} & \textbf{\textit{Dataset}} & \textbf{\textit{Accuracy}} & \textbf{\textit{Anomaly Type}} & \textbf{\textit{Deployment}} \\
+\midrule
+\textbf{\textit{Jokar et al.\ \cite{jokar2016}}} & SVM (RBF) & Irish SEAI & 95\% & Energy theft & Aggregator \\
+\rowcolor{gray!10}
+\textbf{\textit{Bhattacharjee et al.\ \cite{bhattacharjee2017}}} & Statistical & Pecan Street & 98\% DR & Data falsification & Aggregator \\
+\textbf{\textit{Garc\'ia et al.\ \cite{garcia2018}}} & Supervised NN & Commercial & N/A & General & Server \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Unsupervised and Density-Based Approaches}
+
+\subsection{Streaming Anomaly Detection with Apache Spark}
+
+Xiang et al.\ \cite{xiang2019} addressed consumption anomaly identification as a real-time extensive data analysis problem, framing it within the context of large-scale distributed stream processing. They implemented their anomaly detection algorithm using the Apache Spark and Spark Streaming frameworks, enabling parallel processing of consumption data streams from thousands of meters simultaneously. Their hybrid approach combined density-based clustering with statistical outlier scoring to detect abnormal consumption behaviours as they emerged in the data stream, demonstrating that near-real-time anomaly detection is computationally feasible at scale when appropriate distributed computing infrastructure is available. Notably, however, their system is designed for server-side deployment and does not address the embedded constraint scenario.
+
+\subsection{K-Means and LSTM Hybrid for Hourly Prediction}
+
+Chahla et al.\ \cite{chahla2019} proposed an anomaly detection system specifically designed to improve energy efficiency at the building level. Their method employed the K-means unsupervised clustering algorithm to characterise each user's typical energy consumption behaviour across different time periods---resulting in a set of cluster centroids representing ``normal'' consumption profiles for morning, afternoon, evening, and night. These cluster profiles were then used to train an Long Short-Term Memory (LSTM) recurrent neural network to predict the expected energy consumption for the next hour. Readings that deviated substantially from the LSTM prediction were classified as anomalous. This two-component approach---unsupervised clustering for profile characterisation followed by supervised sequence prediction for real-time anomaly scoring---prefigures the hybrid philosophy adopted in the present project, albeit at a more computationally demanding scale.
+
+\subsection{Density-Based Time-Pattern Profiling}
+
+Hurst et al.\ \cite{hurst2020} focused specifically on the problem of detecting outliers in energy consumption through time-pattern profiling of smart meter data. Their study evaluated three density-based algorithms: Local Outlier Factor (LOF), Density-Based Spatial Clustering of Applications with Noise (DBSCAN), and Ordering Points to Identify the Clustering Structure (OPTICS). The key insight of their work was that outlier detection methods must account for the multimodal nature of consumption distributions---a building's consumption patterns form distinct clusters depending on the time of day and day of week, and a reading must be evaluated against the appropriate local density rather than the global distribution. LOF was found to be particularly effective for detecting localised anomalies within naturally occurring consumption clusters, while DBSCAN demonstrated robustness to noise and did not require the number of clusters to be specified as a hyperparameter.
+
+\subsection{Spectral Residual and Martingale Approaches}
+
+Oprea et al.\ \cite{oprea2021} proposed two complementary unsupervised ML methods for anomaly detection in streaming time-series energy data: the Spectral Residual-Convolutional Neural Network (SR-CNN) and a martingales-based anomaly model. The SR-CNN approach transforms the time series into the frequency domain, extracts spectral residual features that represent anomalous frequency components, and feeds these into a CNN for binary classification. The martingales-based approach uses sequential hypothesis testing to detect changepoints in the statistical distribution of the data stream, enabling it to identify both point anomalies and distributional shifts. Their experiments on a large-scale utility dataset from Romania demonstrated that the SR-CNN method achieved superior point anomaly detection, while the martingales approach was more effective for detecting drift and changepoint anomalies over longer time horizons.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of Unsupervised Anomaly Detection Studies}
+\label{tab:unsupervised-summary}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Study}} & \textbf{\textit{Method}} & \textbf{\textit{Key Strength}} & \textbf{\textit{Anomaly Type}} & \textbf{\textit{Deployment Level}} \\
+\midrule
+\textbf{\textit{Chahla et al.\ \cite{chahla2019}}} & K-Means + LSTM & Hourly prediction & Behavioural & Server \\
+\rowcolor{gray!10}
+\textbf{\textit{Hurst et al.\ \cite{hurst2020}}} & LOF, DBSCAN, OPTICS & Local density & Time-pattern & Building \\
+\textbf{\textit{Oprea et al.\ \cite{oprea2021}}} & SR-CNN, Martingales & Spectral + drift & Point \& drift & Server \\
+\rowcolor{gray!10}
+\textbf{\textit{Xiang et al.\ \cite{xiang2019}}} & Density + Statistical & Streaming scale & Behavioural & Distributed \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Deep Learning and Hybrid Approaches}
+
+\subsection{Micro-Moment Feature Extraction with Deep Neural Networks}
+
+Himeur et al.\ \cite{himeur2020} proposed a novel approach for detecting energy anomalies based on the concept of ``micro-moments''---brief, intent-driven windows of user consuming activity such as switching on a kettle or running a dishwasher. Their system extracted statistical and temporal features from these micro-moments and classified them using a deep neural network, achieving high anomaly identification rates by focusing on fine-grained behavioural signatures rather than coarse daily aggregates. The limitation of this approach is its requirement for sub-minute sampling rates, which exceeds the resolution provided by most commercial smart meters and imposes significant data transmission and storage overheads.
+
+\subsection{Transformer-Based Energy Prediction and Anomaly Detection}
+
+Zhang et al.\ \cite{zhang2021} demonstrated the potential of Transformer deep learning architectures---originally developed for natural language processing---for energy time-series prediction and anomaly detection. Their system integrated the multi-head self-attention mechanism of the Transformer model with K-means clustering to predict energy usage over multi-step horizons, with readings that deviated significantly from predictions classified as anomalous. The self-attention mechanism's ability to capture long-range temporal dependencies proved particularly advantageous for modelling the complex seasonal patterns present in energy consumption data. However, Transformer models require substantial computational resources for both training and inference, rendering them unsuitable for resource-constrained embedded deployment without architectural compression (e.g., knowledge distillation or quantisation).
+
+\subsection{Variational Recurrent AutoEncoder with Attention}
+
+Dai et al.\ \cite{dai2022} addressed the challenge of anomaly detection in smart meter data that contains missing values, sensor noise, and global distributional shifts---conditions that frequently arise in real-world deployments. Their proposed Variational Recurrent AutoEncoder (VRAE) with an attention mechanism learned a latent representation of normal consumption sequences and flagged observations whose reconstruction error exceeded a learned threshold as anomalous. The attention mechanism allowed the model to focus on the most informative time steps within each consumption window, improving robustness to irrelevant noise. Preprocessing steps for identifying and imputing missing values were incorporated into the pipeline, making the system more robust than approaches that assume clean, complete input data.
+
+\subsection{Contextual Anomaly Detection Framework}
+
+Liu et al.\ \cite{liu2020} presented a paradigm for Contextual Anomaly Detection (CAD) in household energy consumption, arguing that whether a specific reading is anomalous depends critically on its context---the time of day, day of week, season, and recent history of consumption. Their framework employed sliding window feature extraction, prediction-based detection methods, and concept drift detection with statistical thresholds to adapt dynamically to evolving baseline patterns. The concept drift component is particularly valuable in practice, as it enables the system to distinguish between a genuine anomaly and a legitimate shift in normal behaviour (e.g., a new appliance being added to the household).
+
+\section{IoT Security and Embedded Systems in AMI}
+
+\subsection{Anomaly-Based Intrusion Detection for Smart Grid}
+
+The security of the AMI communication infrastructure itself has attracted considerable research attention alongside the problem of consumption anomaly detection. Korba et al.\ \cite{korba2020} developed an anomaly-based framework specifically designed to detect power overloading cyberattacks in smart grid AMI. Their system monitored network traffic within the AMI for signatures consistent with Distributed Denial of Service (DDoS) attacks targeting smart meters, using a combination of statistical process control and ML-based classification. Their work highlighted the dual vulnerability of AMI: smart meters must be protected not only against energy theft and measurement fraud, but also against cyber attacks that could disrupt grid stability.
+
+\subsection{Cross-Layer CNN-LSTM Intrusion Detection}
+
+Yao et al.\ \cite{yao2021} proposed a cross-layer feature-fusion CNN-LSTM-based intrusion detection system for AMI, combining spatial feature extraction from Convolutional Neural Networks with temporal sequence modelling from LSTM networks. Their cross-layer approach extracted features simultaneously from multiple network protocol layers (physical, network, and application layers), providing a richer input representation than single-layer approaches. The system was evaluated on a simulated AMI network and demonstrated high detection rates for several attack categories including replay attacks, man-in-the-middle attacks, and false data injection.
+
+\subsection{Smart Home IoT Anomaly Traffic Detection}
+
+Gajewski et al.\ \cite{gajewski2020} addressed anomaly traffic detection specifically in Smart Home IoT systems---an environment directly analogous to the HAN component of AMI. They evaluated ML-based network traffic classifiers and found that features derived from packet inter-arrival times, byte counts, and protocol distributions could effectively distinguish normal IoT device communication from anomalous traffic patterns indicative of device compromise or network intrusion. Their work underscores the importance of integrating network-level security (such as the software firewall proposed in this project) alongside consumption-level anomaly detection.
+
+\subsection{Trust-Factor-Based IoT Intrusion Detection}
+
+Singh and Kesswani \cite{singh2022} proposed an anomaly-based intrusion detection system for IoT networks that incorporated trust factors---dynamically computed reputation scores for each device based on its historical communication behaviour. Devices whose behaviour deviated from their established trust profiles triggered alerts. This approach is conceptually related to the firewall component of the proposed system, where only devices with pre-approved IP addresses and port numbers are permitted to communicate with the MQTT broker---a simple but effective form of device trust enforcement.
+
+\section{Research Gap Analysis}
+
+The preceding review reveals four clear and specific gaps in the existing literature that this project directly addresses, as summarised in Table~\ref{tab:research-gaps}.
+
+\begin{enumerate}
+    \item \textbf{Deployment Level:} The overwhelming majority of existing ADS implementations operate at the data aggregator or utility headend level, analysing data from hundreds of meters simultaneously. This limits the granularity of anomaly localisation to the meter level at best. No study in the reviewed literature deploys a complete, multi-component ADS (communication, security, detection, and visualisation) at the individual appliance level within the HAN.
+
+    \item \textbf{Embedded Platform Feasibility:} While several studies acknowledge the computational constraints of smart meters as a deployment barrier, no study in the reviewed literature provides a practical, end-to-end evaluation of a complete ADS on a resource-constrained Single Board Computer with documented memory and CPU utilisation profiles.
+
+    \item \textbf{Hybrid Two-Stage Detection:} Existing works predominantly adopt either supervised or unsupervised ML methods in isolation. The combination of supervised learning for daily anomalies (where labelled training data is available and anomaly types are well-characterised) with unsupervised clustering for periodic anomalies (where the normal distribution is more complex and labelling is impractical) has not been systematically investigated in the embedded smart metering context.
+
+    \item \textbf{Iterative Retraining Strategy:} The long-term sustainability of anomaly detection models depends on their ability to adapt to evolving consumption patterns. Only a small minority of reviewed studies (notably Liu et al.\ \cite{liu2020}) address concept drift adaptation, and none propose a complete operational retraining pipeline that integrates the data aggregator as the retraining server and the smart meter as the inference endpoint.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Research Gap Summary: Existing Studies vs.\ Proposed System}
+\label{tab:research-gaps}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Criterion}} & \textbf{\textit{Most Existing Studies}} & \textbf{\textit{Proposed System}} \\
+\midrule
+\textbf{\textit{Deployment Level}} & Aggregator / Server & Appliance / HAN \\
+\rowcolor{gray!10}
+\textbf{\textit{Embedded Platform}} & Not addressed & Raspberry Pi 4 (simulated) \\
+\textbf{\textit{Detection Approach}} & Supervised OR unsupervised & Two-stage hybrid \\
+\rowcolor{gray!10}
+\textbf{\textit{Retraining}} & Rarely addressed & Iterative pipeline proposed \\
+\textbf{\textit{IoT Communication}} & Not integrated & MQTT (Mosquitto) \\
+\rowcolor{gray!10}
+\textbf{\textit{Network Security}} & Separate from ADS & Integrated firewall \\
+\textbf{\textit{Visualisation}} & Not included & Bokeh web dashboard \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+
+This chapter has systematically reviewed the theoretical foundations and empirical research underpinning smart meter anomaly detection. The review demonstrates a clear trajectory of increasing algorithmic sophistication---from simple statistical thresholds to sophisticated deep learning architectures---alongside a persistent gap in practical, resource-efficient embedded implementations. The identified gaps collectively motivate the system architecture proposed in Chapter~3, where a lightweight, hybrid, appliance-level ADS is designed to address precisely these limitations. The subsequent chapter defines the research methodology and details each component of the proposed system architecture.

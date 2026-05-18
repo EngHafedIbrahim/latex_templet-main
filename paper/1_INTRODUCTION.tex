@@ -1,0 +1,80 @@
+% ==================== CHAPTER 1 ====================
+\chapter{INTRODUCTION}
+\clearpage
+
+\section{Background of the Study}
+
+Energy consumption has become one of the most critical concerns of the twenty-first century. According to the International Energy Agency (IEA), global electricity consumption has increased by more than 50\% over the past two decades and is projected to continue growing as populations expand, economies develop, and digital infrastructure proliferates \cite{himeur2021}. In this context, the efficient management and monitoring of energy usage is no longer merely an economic concern but an environmental and societal imperative.
+
+Advanced Metering Infrastructure (AMI) represents a fundamental technological response to this challenge. AMI integrates power and telecommunications infrastructure to collect, monitor, and evaluate customer power usage in real time, forming the backbone of the modern smart grid \cite{sahu2017}. The architecture of AMI is hierarchical, comprising smart meters deployed at the consumer level, data aggregators at the neighbourhood level, and a utility headend system at the wide area level. These components are organised into three primary networks: the Home Area Network (HAN), which connects consumer appliances and devices to the smart meter; the Neighbourhood Area Network (NAN), which interconnects multiple smart meters to a data aggregator; and the Wide Area Network (WAN), which links aggregators to the utility company's central management system \cite{alghaili2021}. This layered architecture enables bidirectional communication, empowering utilities to remotely configure meters and enabling consumers to access granular usage data.
+
+The smart meter is the cornerstone device within the AMI framework. Unlike traditional electromechanical meters, which merely record total energy consumed, smart meters capture time-stamped readings at fine-grained intervals---typically every 15 minutes or every hour---and transmit this information digitally to both the consumer and the utility provider. This wealth of timestamped data creates an unprecedented opportunity for intelligent data analytics. Specifically, because normal power consumption exhibits predictable and relatively regular temporal patterns---with discernible daily rhythms reflecting domestic routines and weekly cycles reflecting working patterns---deviations from these established patterns can be detected algorithmically \cite{liu2018}.
+
+User behaviour, human errors, and underperforming equipment all contribute substantially to wasted energy in buildings and industrial facilities \cite{feng2020}. Studies have estimated that between 10\% and 30\% of energy consumed in commercial and residential buildings is wasted due to faulty appliances, inefficient usage habits, and undetected system malfunctions. The ability to identify these abnormalities in real time offers tangible benefits: users can be alerted when appliances malfunction, energy theft can be detected and reported, and utilities can adjust pricing signals to moderate demand peaks.
+
+Machine learning (ML) technologies have emerged as the predominant approach for electricity consumption anomaly detection, offering significant advantages over rule-based statistical methods in terms of adaptability and accuracy \cite{himeur2021}. ML models can learn complex non-linear patterns from historical consumption data and generalise these learned patterns to flag previously unseen anomalies. Despite this promise, the practical deployment of ML-based Anomaly Detection Systems (ADS) on resource-constrained embedded platforms such as smart meters presents substantial technical challenges related to computational capacity, memory limitations, and real-time processing requirements.
+
+\section{Problem Statement}
+
+Notwithstanding the analytical potential of smart meter data, deploying sophisticated ADS directly on smart meters presents a fundamental engineering challenge. Smart meters possess three inherent characteristics that significantly complicate ADS deployment: firstly, they have low computational capabilities compared to conventional server hardware; secondly, they have restricted on-board storage capacity; and thirdly, they have been historically designed under the assumption that they are dependable and trustworthy nodes within a secured utility network. Due to these constraints, traditional smart meters cannot natively support complex ML-based ADS \cite{himeur2021}.
+
+As a consequence, the predominant approach in existing research has been to deploy ADS at a higher network level---specifically at the data aggregator or utility headend level \cite{himeur2021, himeur2022}. While this architectural choice circumvents the computational constraints of individual meters, it introduces several critical deficiencies. First, operating at the aggregated data level fundamentally obscures the granularity of consumption data. Anomalies that originate from specific appliances or circuits within a single building are averaged out and blended with the readings of dozens or hundreds of other consumers before reaching the data aggregator, making it exceedingly difficult to trace irregularities to their root causes \cite{himeur2022}.
+
+Second, there is a pronounced scarcity of research investigating the deployment of lightweight, resource-efficient anomaly detection models on Single Board Computers (SBCs) that could serve as a proxy for embedded smart meter platforms \cite{himeur2021}. The computational profiles of modern SBCs, such as the Raspberry Pi 4 Model B, have advanced to a point where they may be capable of sustaining low-overhead ML inference workloads---a hypothesis this project directly investigates through simulation.
+
+Third, existing approaches in the literature overwhelmingly rely on either supervised or unsupervised ML methods in isolation, rather than exploring hybrid architectures that combine both paradigms. A purely supervised approach requires labelled anomaly data that may be expensive or impractical to collect; a purely unsupervised approach may produce higher rates of false positives due to the absence of ground-truth training signal. A two-stage hybrid model that leverages supervised learning for daily pattern anomalies---where labelled data is available---and unsupervised learning for periodic pattern anomalies---where consumption behaviour is more varied and labelling is impractical---represents a principled and underexplored approach.
+
+\section{Research Questions}
+
+The following research questions guide the design and evaluation of the proposed system:
+
+\begin{enumerate}
+    \item Can a lightweight, two-stage machine learning anomaly detection model be trained and deployed within the computational constraints of a Single Board Computer simulating a smart meter?
+    \item Which supervised ML algorithm (SVM, Decision Tree, Random Forest, or KNN) achieves the highest accuracy and F1-score for detecting daily power consumption anomalies?
+    \item Which unsupervised clustering algorithm (K-Means, DBSCAN, or LOF) achieves the highest detection rate with the lowest false positive rate for detecting periodic power consumption anomalies?
+    \item Does the MQTT-based IoT communication framework using Mosquitto provide a sufficiently lightweight and reliable data transfer mechanism for the proposed smart meter architecture?
+    \item How does the proposed appliance-level embedded system compare in detection performance to existing aggregator-level approaches reported in the literature?
+\end{enumerate}
+
+\section{Aims and Objectives}
+
+The primary aim of this project is to design and simulate an embedded, intelligent anomaly power consumption detection system based on smart metering. The system targets the appliance level of the AMI hierarchy (within the HAN), employing a resource-efficient architecture suitable for deployment on a Raspberry Pi 4 Model B Single Board Computer. The specific objectives that operationalise this aim are:
+
+\begin{enumerate}
+    \item To propose a lightweight smart meter architecture capable of identifying abnormalities in power consumption at the individual building level using trained ML models, with computational requirements bounded by the Raspberry Pi 4 Model B hardware specifications.
+    \item To build and evaluate two anomaly detection models---one based on supervised ML algorithms (for daily anomalies) and one based on unsupervised clustering algorithms (for periodic anomalies)---and to select the best-performing algorithm for each stage using systematic cross-validation.
+    \item To implement an MQTT-based IoT communication framework using the Mosquitto open-source broker as the data transfer mechanism between simulated metering sensor nodes and the smart meter.
+    \item To develop and integrate a software firewall using the NetfilterQueue Python library to enforce network-level access controls between metering sensor nodes and the MQTT broker.
+    \item To design and implement an interactive, web-based data visualisation dashboard using the Bokeh Python library, enabling real-time monitoring of power consumption trends and anomaly reports.
+    \item To propose and document an iterative model retraining strategy that allows the anomaly detection models to be periodically updated at the data aggregator level based on evolving consumption patterns.
+\end{enumerate}
+
+\section{Significance of the Study}
+
+This research addresses a meaningful and underexplored gap in the literature by shifting anomaly detection from the aggregated data level down to the individual appliance level. The practical implications of this shift are significant across multiple dimensions.
+
+From a \textbf{technical} perspective, the project demonstrates that enterprise-grade anomaly detection capabilities can be achieved on low-cost embedded platforms, challenging the assumption that powerful ADS necessarily requires server-grade infrastructure. By confining the system's computational footprint to a Raspberry Pi 4 Model B---a device that costs approximately USD 35---the architecture presents a cost-effective, scalable blueprint applicable to mass deployment across millions of smart meters.
+
+From a \textbf{social and economic} perspective, the ability to detect anomalous power consumption at the appliance level directly benefits consumers. Faulty appliances---which may operate normally in aggregate but draw unexpectedly high current---can be identified early, preventing costly equipment damage, fire hazards, and energy waste. Furthermore, in regions where energy theft is a systemic problem, appliance-level ADS provides utilities with a more accurate tool for identifying fraudulent consumption patterns.
+
+From an \textbf{environmental} perspective, reducing energy waste through intelligent monitoring directly contributes to sustainability goals. The United Nations Sustainable Development Goal 7 (Affordable and Clean Energy) explicitly calls for improvements in energy efficiency; intelligent anomaly detection systems are a direct mechanism for achieving measurable efficiency gains at scale.
+
+Finally, from a \textbf{regional development} perspective, the proposed system is particularly relevant to developing regions such as Yemen, where energy infrastructure is constrained and cost-effective solutions are imperative. The use of open-source software (Python, Mosquitto, scikit-learn, Bokeh) and low-cost hardware ensures that the proposed architecture is replicable without significant financial investment.
+
+\section{Scope and Limitations}
+
+The scope of this project is defined as follows. The system focuses on anomaly detection for electrical power consumption at the HAN level within the AMI architecture. All system components---the software firewall, MQTT communication layer, two-stage anomaly detection models, and Bokeh web dashboard---are implemented in a simulated software environment on a standard desktop computer with performance constraints aligned to those of the Raspberry Pi 4 Model B. The system is trained and evaluated using the publicly available Kaggle Smart Meter Anomaly Detection Dataset \cite{kaggle-smartmeter}, which contains timestamped residential power consumption readings with a 15-minute sampling interval.
+
+The following limitations are acknowledged:
+\begin{itemize}
+    \item \textbf{Hardware Simulation:} The system is not deployed on physical Raspberry Pi hardware; all resource utilisation figures are measured in a simulated environment and may differ from real-world embedded deployment due to operating system overhead and hardware variability.
+    \item \textbf{Dataset Scope:} The Kaggle dataset used is a publicly available sample and may not fully represent the diversity of real-world consumption patterns across different climates, occupancy types, and cultural usage habits.
+    \item \textbf{Communication Simulation:} The MQTT communication framework is tested in a local loopback environment and does not account for the latency, packet loss, and security vulnerabilities inherent in real-world wireless network deployments.
+    \item \textbf{Single Energy Type:} The system is limited to electrical power consumption analysis; gas and water consumption monitoring fall outside the current project scope.
+    \item \textbf{Deep Learning:} Although advanced architectures such as Long Short-Term Memory (LSTM) networks and Transformer models are reviewed in the literature, they are excluded from the implementation due to their significantly higher computational and memory requirements, which are incompatible with the target embedded platform. Their exploration is recommended as future work.
+    \item \textbf{Multi-Building Deployment:} The current implementation is designed for a single building's consumption profile; scaling the architecture to simultaneously manage multiple buildings within a single NAN is a recommended avenue for future research.
+\end{itemize}
+
+\section{Organisation of the Report}
+
+The remainder of this report is structured as follows. Chapter~2 presents a comprehensive literature review of existing anomaly detection techniques in smart metering, covering foundational statistical approaches, supervised and unsupervised ML methods, deep learning architectures, and IoT security frameworks. Chapter~3 describes the research methodology and detailed system architecture, including the proposed AMI framework, the two-stage anomaly detection model design, data collection procedures, and the model retraining strategy. Chapter~4 presents the implementation details, experimental results, and a comparative discussion of the system's performance relative to existing approaches. Chapter~5 concludes the report with a summary of findings, an acknowledgement of study limitations, and recommendations for future research directions.

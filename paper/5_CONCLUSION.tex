@@ -1,0 +1,67 @@
+% ==================== CHAPTER 5 ====================
+\chapter{CONCLUSION AND RECOMMENDATIONS}
+\clearpage
+
+\section{Summary of Findings}
+
+This project successfully designed and simulated an embedded, intelligent anomaly power consumption detection system based on smart metering within an Advanced Metering Infrastructure (AMI) framework. The system was evaluated against four principal research objectives and five specific research questions, and the following key findings are reported:
+
+\begin{enumerate}
+    \item \textbf{Lightweight Embedded Architecture:} A four-component smart meter architecture was proposed and simulated, comprising a software firewall (NetfilterQueue), an MQTT communication framework (Mosquitto), a two-stage ML anomaly detection engine, and a Bokeh web dashboard. The integrated system operates within a total memory footprint of approximately 225~MB and a peak CPU utilisation of 72\%, confirming feasibility for deployment on the Raspberry Pi~4 Model~B.
+
+    \item \textbf{Stage 1 --- Daily Anomaly Detection:} Among the four supervised ML algorithms evaluated (SVM, Decision Tree, Random Forest, and KNN), the Random Forest classifier achieved the highest overall performance with 96.1\% accuracy, 95.4\% precision, 94.9\% recall, and a 95.1\% F1-score. The SVM with an RBF kernel was the second-best performer at 94.2\% accuracy, while KNN demonstrated the lowest performance (89.5\% accuracy), attributed to the curse of dimensionality in the feature space.
+
+    \item \textbf{Stage 2 --- Periodic Anomaly Detection:} Among the three unsupervised clustering algorithms evaluated (K-Means, DBSCAN, and LOF), DBSCAN achieved the best results with a 93.7\% detection rate and the lowest false positive rate of 5.8\%. DBSCAN's density-based clustering approach proved superior to K-Means' centroid-based partitioning for the periodic anomaly problem, where anomalous weekly profiles do not form compact, spherical clusters.
+
+    \item \textbf{MQTT Communication Framework:} The Mosquitto MQTT broker was successfully deployed and tested, consuming only $\sim$2\% average CPU and $\sim$15~MB of memory during continuous operation. The MQTT publish/subscribe architecture was confirmed to be significantly more suitable for the resource-constrained smart metering context than alternative protocols such as HTTP or AMQP.
+
+    \item \textbf{Network Security:} The software firewall implemented using the NetfilterQueue library successfully enforced IP-address-based access controls with a per-packet processing latency of less than 1~millisecond and a CPU overhead of approximately 3\%, demonstrating that meaningful network security can be provided without significantly impacting the system's primary anomaly detection function.
+
+    \item \textbf{Bokeh Dashboard:} The interactive web dashboard was successfully implemented with three functional tabs: temporal consumption pattern visualisation, workday/weekend comparison, and anomaly detection result reporting. The dashboard provides an accessible, browser-based interface for non-technical users to monitor their energy consumption and respond to anomaly alerts.
+
+    \item \textbf{Iterative Retraining Strategy:} A complete model retraining pipeline was designed and documented, specifying the roles of both the smart meter (inference) and the data aggregator (retraining), the data management strategies (fresh-only vs.\ mixed historical data), and the model promotion criteria (minimum 1\% improvement in F1-score required for deployment of a retrained model).
+\end{enumerate}
+
+\section{Conclusion}
+
+The research demonstrated that an intelligent, appliance-level power consumption anomaly detection system can be designed and deployed within the computational constraints of an embedded Single Board Computer. The proposed system advances the state of the art in four specific dimensions identified as gaps in the literature review: it operates at the appliance level rather than the data aggregator level, it employs a two-stage hybrid detection approach that combines the strengths of supervised and unsupervised ML, it provides a complete and documented embedded platform feasibility assessment, and it includes a principled iterative model retraining strategy for long-term operational sustainability.
+
+The experimental results confirm that the proposed architecture achieves competitive---and in the daily detection stage, superior---detection performance relative to established approaches in the literature, while introducing embedded deployment capability that no comparable prior system has demonstrated. The use exclusively of open-source software frameworks (Python, scikit-learn, Mosquitto, Bokeh) and low-cost hardware ensures that the system is reproducible and accessible, making it a viable candidate for practical deployment in smart home installations, particularly in resource-constrained environments such as those common in developing regions.
+
+In conclusion, this project provides a practical and academically grounded blueprint for the next generation of embedded smart metering systems---systems that are not merely data collectors but intelligent, autonomous monitors capable of protecting consumers from energy waste, equipment faults, and utility fraud.
+
+\section{Limitations of the Study}
+
+The following limitations are acknowledged, as they may affect the generalisability and direct applicability of the reported results:
+
+\begin{enumerate}
+    \item \textbf{Software Simulation of Hardware:} The system was not deployed on a physical Raspberry Pi~4 Model~B. Resource utilisation figures were measured in a constrained simulation environment, and actual embedded performance may differ due to ARM architecture-specific floating-point throughput, thermal throttling, and operating system background processes.
+
+    \item \textbf{Single Dataset:} The system was trained and evaluated exclusively on the Kaggle Smart Meter Anomaly Detection Dataset, which represents a single building's consumption profile from a specific geographic and demographic context. Generalisation to other buildings, climates, or cultural usage patterns has not been empirically validated.
+
+    \item \textbf{Localhost Communication:} The MQTT communication was tested in a localhost loopback configuration rather than over a real HAN wireless network. Real-world wireless links introduce latency variability, packet loss, and interference that were not modelled in this study.
+
+    \item \textbf{Labelled Anomaly Data:} While the Kaggle dataset includes ground-truth anomaly labels, these labels were used without independent verification. In real deployments, the quality and completeness of anomaly labels are often uncertain, which could affect the accuracy of supervised model training.
+
+    \item \textbf{Static Whitelist Firewall:} The NetfilterQueue firewall uses a static IP whitelist, which does not account for dynamic IP assignment (DHCP) or device mobility within the HAN. A production-grade security implementation would require dynamic trust management.
+\end{enumerate}
+
+\section{Recommendations and Future Work}
+
+Building upon the findings and limitations of this project, the following recommendations are proposed for future research and development:
+
+\begin{enumerate}
+    \item \textbf{Real Hardware Deployment:} The highest priority recommendation is to deploy the complete system on a physical Raspberry Pi~4 Model~B to validate the simulated performance metrics under real-world ARM hardware conditions. This should include thermal profiling to assess the impact of sustained ML inference workloads on device temperature and CPU throttling behaviour.
+
+    \item \textbf{Multi-Building and Multi-Appliance Extension:} The current architecture supports a single building's consumption profile. A natural extension is to simultaneously monitor multiple appliances within a building (using Non-Intrusive Load Monitoring techniques) and to manage multiple buildings within a single NAN instance. This would require the data aggregator component to be redesigned as a scalable multi-tenant service.
+
+    \item \textbf{Deep Learning Integration:} Incorporating Long Short-Term Memory (LSTM) or Transformer-based architectures for periodic anomaly detection---with model compression techniques such as quantisation and knowledge distillation to reduce computational requirements---could improve detection rates for complex, long-range temporal anomalies that classical clustering algorithms may miss \cite{zhang2021}.
+
+    \item \textbf{Real-Time Alert Notifications:} Integrating SMS, email, or mobile push notification services (using APIs such as Twilio or Firebase Cloud Messaging) would enable immediate, out-of-band alerts to consumers upon anomaly detection, reducing the mean time to consumer response.
+
+    \item \textbf{Enhanced Network Security:} Replacing the static IP whitelist firewall with a dynamic trust management system---incorporating TLS/SSL certificate-based authentication for MQTT client connections and anomaly-based intrusion detection for network traffic---would significantly strengthen the system's security posture against evolving cyber threats in the AMI context \cite{yao2021}.
+
+    \item \textbf{Federated Learning for Privacy-Preserving Retraining:} Rather than transmitting raw consumption data to the data aggregator for retraining, a federated learning architecture would allow model updates to be computed locally on each smart meter and aggregated at the server without exposing individual consumption records. This approach would address the significant privacy concerns associated with sharing granular smart meter data with utility companies.
+
+    \item \textbf{Multi-Energy Monitoring:} Extending the proposed framework to monitor gas and water consumption alongside electricity would provide a more holistic view of household energy usage, enabling cross-modality anomaly detection (e.g., detecting an abnormally high gas usage pattern concurrent with a normal electricity pattern, which may indicate a gas leak rather than a behavioural anomaly).
+\end{enumerate}

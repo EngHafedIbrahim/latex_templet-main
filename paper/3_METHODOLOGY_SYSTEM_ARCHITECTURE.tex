@@ -1,0 +1,309 @@
+% ==================== CHAPTER 3 ====================
+\chapter{METHODOLOGY AND SYSTEM ARCHITECTURE}
+\clearpage
+
+\section{Research Design and Methodology}
+
+This project adopts a \textbf{quantitative experimental research design}, consistent with the engineering and software development paradigm described by Kothari \cite{kothari2004}. The methodology follows an iterative, data-driven development lifecycle: system architecture is first designed based on requirements derived from the literature, components are then individually implemented and tested, and the integrated system is finally evaluated against documented performance metrics. The adoption of an experimental quantitative design is appropriate because the central research questions involve the measurement of discrete, numerically expressible performance metrics---accuracy, F1-score, detection rate, false positive rate, memory usage, and CPU utilisation---rather than subjective human perceptions.
+
+The research process is structured into four sequential phases:
+
+\begin{enumerate}
+    \item \textbf{Architecture Design Phase:} Define the overall system architecture, component interactions, and the AMI deployment model within which the system operates.
+    \item \textbf{Data Collection and Preprocessing Phase:} Acquire, clean, and engineer features from the Kaggle Smart Meter Anomaly Detection Dataset to produce training-ready inputs for both the supervised and unsupervised models.
+    \item \textbf{Model Development and Evaluation Phase:} Implement, train, and evaluate multiple ML algorithms for each detection stage; select the best-performing algorithm based on predefined metrics.
+    \item \textbf{System Integration and Validation Phase:} Integrate all components (firewall, MQTT broker, anomaly detection models, and web dashboard) and validate the complete system's performance within the simulated embedded environment.
+\end{enumerate}
+
+\section{The Proposed System Architecture}
+
+The proposed system is designed as a lightweight, intelligent anomaly detection framework for power consumption monitoring within the AMI. The architecture distinguishes between two operational tiers: the \textbf{Smart Meter Tier} (operating within the HAN) and the \textbf{Data Aggregator Tier} (operating within the NAN), with communication between them facilitated via the MQTT protocol over the HAN/NAN boundary.
+
+The architecture is structured as a linear data pipeline. Data originates from metering sensors attached to consumer appliances within the HAN. These sensors publish consumption readings via MQTT to the smart meter's Mosquitto broker. Before the broker relays data to the anomaly detection module, all incoming network packets are inspected by the software firewall, which validates source addresses against a pre-configured whitelist of authorised sensor nodes. Readings that pass the firewall are processed by the two-stage ML detection engine. Detected anomalies and historical consumption data are then rendered in the Bokeh web dashboard for user monitoring. Periodically, raw consumption archives are forwarded to the data aggregator via the NAN for model retraining.
+
+
+The individual components of the smart meter layer are:
+\begin{itemize}
+    \item \textbf{Metering Sensors:} IoT-enabled sensor nodes that simulate appliance-level power consumption readings. Each sensor is assigned a dedicated MQTT topic corresponding to its appliance identifier (e.g., \texttt{meter/appliance/fridge}).
+    \item \textbf{Software Firewall (NetfilterQueue):} A network packet inspection module that enforces IP address and port-based access controls, ensuring only authorised sensor nodes can publish to the MQTT broker.
+    \item \textbf{MQTT Broker (Mosquitto):} A lightweight publish/subscribe message broker that manages the routing of sensor readings from publishers (sensors) to subscribers (anomaly detection and data logging modules).
+    \item \textbf{Anomaly Detection Engine:} The two-stage ML pipeline that analyses incoming consumption readings for daily and periodic anomalies and generates alert flags.
+    \item \textbf{Bokeh Web Dashboard:} An interactive browser-based visualisation interface that displays historical consumption trends, daily vs.\ weekend comparisons, and real-time anomaly alert tables.
+\end{itemize}
+
+\section{General Structure of the AMI}
+
+AMI is comprised of three hierarchical networks: the Home Area Network (HAN), which connects appliances to the smart meter; the Neighbourhood Area Network (NAN), which connects smart meters to the data aggregator; and the Wide Area Network (WAN), which connects multiple NANs to the utility headend \cite{korba2020}. A wired or wireless connection is used for bidirectional communication between the devices in the AMI. The WAN is primarily based on long-distance and high-speed communication, the NAN uses medium-distance and medium-speed communication, and the HAN is primarily short-distance and low-speed communication.
+
+Because the HAN's smart appliances are connected to the Internet via the smart meter, they are more susceptible to Denial of Service (DoS) attacks, device impersonation, and unauthorised data injection \cite{yao2021}. In this project, cyber-security in the HAN is addressed through the implementation of a software firewall that intercepts all network packets destined for the MQTT broker and validates them against a whitelist of authorised source addresses.
+
+\begin{table}[htbp]
+\centering
+\caption{AMI Network Layers and Their Characteristics}
+\label{tab:ami-layers}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Network Layer}} & \textbf{\textit{Range}} & \textbf{\textit{Speed}} & \textbf{\textit{Key Components}} & \textbf{\textit{Security Priority}} \\
+\midrule
+\textbf{\textit{HAN}} & Short ($<$100 m) & Low & Appliances, Smart meter & Physical access, DoS \\
+\rowcolor{gray!10}
+\textbf{\textit{NAN}} & Medium ($<$10 km) & Medium & Smart meters, Aggregator & Spoofing, injection \\
+\textbf{\textit{WAN}} & Long ($>$10 km) & High & NANs, Utility headend & Cyber attacks, outages \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{The Raspberry Pi 4 Model B (Simulation Target)}
+
+All design and implementation decisions in this project are bounded by the hardware specifications of the Raspberry Pi 4 Model B---the target platform for real-world deployment. Although the system is implemented in a simulated software environment for this project, the simulation environment enforces the same computational constraints (CPU speed and RAM limits) to ensure that the results are indicative of real embedded performance \cite{raspberrypi2021}.
+
+The Raspberry Pi 4 Model B was selected as the simulation target for three reasons: (1)~it is the most capable model in the Raspberry Pi family, offering sufficient processing power for ML inference workloads at low cost; (2)~it has been demonstrated in the IoT literature to support Python-based ML frameworks including scikit-learn, which provides all the algorithms required for this project; and (3)~its combination of Gigabit Ethernet, Wi-Fi, and USB connectivity provides the hardware interfaces necessary for both HAN and NAN communication.
+
+\begin{table}[htbp]
+\centering
+\caption{Raspberry Pi 4 Model B Hardware Specifications}
+\label{tab:rpi-specs}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{\textit{Specification}} & \textbf{\textit{Details}} \\
+\midrule
+\textbf{\textit{Processor}} & Broadcom BCM2711, Quad-core Cortex-A72 (ARM v8) 64-bit SoC, 1.5 GHz \\
+\rowcolor{gray!10}
+\textbf{\textit{RAM}} & 1 GB, 2 GB, 4 GB, or 8 GB LPDDR4-3200 SDRAM \\
+\textbf{\textit{Wireless}} & 2.4 GHz and 5.0 GHz IEEE 802.11ac Wi-Fi, Bluetooth 5.0, BLE \\
+\rowcolor{gray!10}
+\textbf{\textit{Wired Network}} & Gigabit Ethernet \\
+\textbf{\textit{GPIO}} & Standard 40-pin GPIO header, supporting UART, SPI, I2C \\
+\rowcolor{gray!10}
+\textbf{\textit{USB}} & 2 $\times$ USB 3.0, 2 $\times$ USB 2.0 \\
+\textbf{\textit{Storage}} & Micro-SD card slot for operating system and data storage \\
+\rowcolor{gray!10}
+\textbf{\textit{Power}} & 5 V DC via USB-C connector (minimum 3 A recommended) \\
+\textbf{\textit{OS Support}} & Raspberry Pi OS (Debian-based), Ubuntu Server 22.04 LTS \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Software Framework of the Smart Meter}
+
+The smart meter integrates four interdependent software components, each responsible for a clearly defined function. The components are implemented in Python~3.9 and are designed to run concurrently as independent processes on the same host, communicating via the MQTT broker and shared file system paths.
+
+\subsection{Component 1: Software Firewall (NetfilterQueue)}
+
+Network security within the HAN is implemented using the \texttt{NetfilterQueue} Python library, which provides programmatic access to packets intercepted by \texttt{iptables} rules on the Linux kernel's Netfilter subsystem. The firewall operates as follows:
+
+\begin{enumerate}
+    \item An \texttt{iptables} rule is configured to redirect all incoming TCP/IP packets on MQTT port 1883 to a Netfilter queue (queue number 1).
+    \item The Python firewall script attaches to this queue and receives each packet as a \texttt{NetfilterQueue} payload object.
+    \item The firewall extracts the source IP address and source port from the packet's IP and TCP headers.
+    \item The source IP address is checked against a pre-configured whitelist of authorised metering sensor addresses.
+    \item If the source address is whitelisted, the packet is \textit{accepted} and forwarded to the MQTT broker; otherwise, it is \textit{dropped}, and the event is logged.
+\end{enumerate}
+
+This stateless, packet-level filtering approach imposes minimal processing overhead (approximately 3\% average CPU utilisation and less than 1 millisecond per packet), making it compatible with the resource constraints of the target embedded platform.
+
+\subsection{Component 2: MQTT Broker and Subscriber (Mosquitto)}
+
+The MQTT (Message Queuing Telemetry Transport) protocol was selected as the IoT communication layer because of its publish/subscribe architecture, lightweight message overhead, and suitability for constrained network environments \cite{alqinsi2018}. Unlike request/response protocols such as HTTP, MQTT allows metering sensors to publish readings asynchronously without blocking on a response, reducing latency and network traffic.
+
+The Mosquitto open-source MQTT broker \cite{kodali2018} is deployed on the smart meter (SBC). Each metering sensor publishes its readings to a unique MQTT topic following the hierarchical naming convention \texttt{meter/<building\_id>/<appliance\_id>}. A dedicated MQTT subscriber process on the smart meter receives these published messages and writes them to timestamped CSV files for subsequent anomaly detection processing.
+
+Table~\ref{tab:iot-protocols} compares MQTT against other common IoT communication protocols to justify the selection.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of IoT Communication Protocols for Smart Metering}
+\label{tab:iot-protocols}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Protocol}} & \textbf{\textit{Architecture}} & \textbf{\textit{Overhead}} & \textbf{\textit{QoS Levels}} & \textbf{\textit{Suitability}} \\
+\midrule
+\textbf{\textit{MQTT}} & Pub/Sub & Very low & 0, 1, 2 & \textbf{Excellent} \\
+\rowcolor{gray!10}
+\textbf{\textit{HTTP/REST}} & Req/Resp & High & N/A & Poor (heavy) \\
+\textbf{\textit{CoAP}} & Req/Resp & Low & 0, 1 & Good (constrained) \\
+\rowcolor{gray!10}
+\textbf{\textit{AMQP}} & Pub/Sub & Medium & Multiple & Over-engineered \\
+\textbf{\textit{WebSockets}} & Full-duplex & Medium & N/A & Moderate \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Component 3: Two-Stage Anomaly Detection Engine}
+
+The anomaly detection engine is the core contribution of this project. It is implemented as a Python module that loads pre-trained ML model files and applies them to batches of newly received consumption data. The engine operates in two sequential stages, as detailed in the following sections.
+
+\subsection{Component 4: Bokeh Web Dashboard}
+
+The visualisation layer is implemented as a Bokeh server application running on the smart meter's local HTTP port (default: 5006). The dashboard provides three tabbed views:
+\begin{itemize}
+    \item \textbf{Temporal Consumption Tab:} Bar charts displaying the average power consumption for each month of the year, each day of the week, and each hour of the day, enabling users to identify systematic consumption patterns at multiple time granularities.
+    \item \textbf{Workday/Weekend Comparison Tab:} Line plots overlaying average hourly consumption curves for working days versus weekend days, revealing lifestyle-dependent consumption signatures.
+    \item \textbf{Anomaly Detection Results Tab:} A combination of line plots and interactive data tables. The line plot overlays flagged anomalous readings onto the raw consumption time series; the data table below lists each anomalous reading's timestamp, consumption value in kWh, and assigned anomaly classification (daily or periodic).
+\end{itemize}
+
+\section{Two-Stage Anomaly Detection Model}
+
+\subsection{Conceptual Design of the Two-Stage Approach}
+
+The two-stage design is motivated by the complementary strengths of supervised and unsupervised ML paradigms. As established in the literature review, supervised learning yields higher precision when labelled training data is available, while unsupervised learning is essential when label acquisition is impractical. The two types of anomaly targeted by each stage are:
+
+\begin{itemize}
+    \item \textbf{Daily Anomalies (Stage 1 --- Supervised):} Short-duration, high-magnitude deviations from the expected consumption level for a given hour and day type. These anomalies typically correspond to equipment faults (e.g., a refrigerator compressor running continuously) or unusual human activity (e.g., all appliances left on overnight). Labelled examples of such anomalies can be generated synthetically from the dataset by injecting known deviations.
+    \item \textbf{Periodic Anomalies (Stage 2 --- Unsupervised):} Gradual, long-duration shifts in the typical consumption distribution over weekly or monthly periods. These may indicate appliance degradation (e.g., a heating element becoming progressively less efficient) or systematic behaviour changes. Because these anomalies are defined by deviation from a learned periodicity rather than from a specific labelled pattern, unsupervised clustering is the appropriate detection paradigm.
+\end{itemize}
+
+\subsection{Stage 1: Daily Anomaly Detection (Supervised)}
+
+The first stage processes incoming consumption readings at the daily granularity. For each day's consumption profile---represented as a 24-element vector of hourly mean consumption values---the model outputs a binary classification: \textit{normal} (0) or \textit{anomalous} (1).
+
+\textbf{Feature Engineering for Stage 1.} The raw 15-minute readings are aggregated to hourly means. The following statistical features are then extracted from each daily profile:
+\begin{itemize}
+    \item Mean daily consumption ($\mu$) and standard deviation ($\sigma$)
+    \item Maximum and minimum hourly values
+    \item Peak-to-mean ratio: $r_{pm} = \max(x_i) / \mu$
+    \item Temporal skewness of the consumption distribution
+    \item Day-of-week encoded as a categorical variable (0 = Monday, 6 = Sunday)
+\end{itemize}
+
+\textbf{Algorithms Evaluated.} Four supervised classification algorithms were evaluated for Stage 1:
+
+\begin{itemize}
+    \item \textbf{Support Vector Machine (SVM):} The SVM with an RBF kernel constructs a maximum-margin hyperplane in the feature space that separates normal from anomalous consumption profiles. The decision function is:
+    \begin{equation}
+    f(\mathbf{x}) = \text{sign}\left(\sum_{i=1}^{N} \alpha_i y_i K(\mathbf{x}_i, \mathbf{x}) + b\right)
+    \label{eq:svm}
+    \end{equation}
+    where $K(\mathbf{x}_i, \mathbf{x}) = \exp(-\gamma \|\mathbf{x}_i - \mathbf{x}\|^2)$ is the RBF kernel, $\alpha_i$ are the Lagrange multipliers, and $b$ is the bias term \cite{jokar2016}.
+
+    \item \textbf{Decision Tree (DT):} A hierarchical tree structure that recursively partitions the feature space using a series of binary split conditions based on the Gini impurity criterion. DTs are computationally efficient at inference time but are prone to overfitting on training data.
+
+    \item \textbf{Random Forest (RF):} An ensemble of $T$ decision trees trained on bootstrap samples of the training data, with the final prediction determined by majority vote across all trees:
+    \begin{equation}
+    \hat{y}_{RF} = \text{mode}\left\{h_t(\mathbf{x})\right\}_{t=1}^{T}
+    \label{eq:rf}
+    \end{equation}
+    where $h_t$ denotes the $t$-th tree. The ensemble averaging reduces the variance of individual trees and improves generalisation \cite{hurst2020}.
+
+    \item \textbf{K-Nearest Neighbours (KNN):} A non-parametric method that classifies a new observation $\mathbf{x}$ by a majority vote of its $K$ nearest neighbours in the training set, using Euclidean distance as the proximity metric.
+\end{itemize}
+
+\subsection{Stage 2: Periodic Anomaly Detection (Unsupervised)}
+
+The second stage processes weekly consumption profiles---represented as 7$\times$24 matrices of hourly means---and identifies weeks whose profile deviates significantly from the learned normal consumption distribution.
+
+\textbf{Feature Engineering for Stage 2.} Each weekly profile is summarised by:
+\begin{itemize}
+    \item Mean weekly consumption and standard deviation
+    \item Median and 67th percentile of the weekly distribution
+    \item Weekday-to-weekend consumption ratio
+    \item Rolling 4-week moving average (to contextualise the current week's profile)
+\end{itemize}
+
+\textbf{Algorithms Evaluated.} Three unsupervised algorithms were evaluated for Stage 2:
+
+\begin{itemize}
+    \item \textbf{K-Means Clustering:} Partitions the weekly profiles into $K$ clusters by minimising the within-cluster sum of squared distances:
+    \begin{equation}
+    J = \sum_{k=1}^{K} \sum_{\mathbf{x} \in C_k} \|\mathbf{x} - \boldsymbol{\mu}_k\|^2
+    \label{eq:kmeans}
+    \end{equation}
+    where $\boldsymbol{\mu}_k$ is the centroid of cluster $C_k$. Weekly profiles assigned to small, sparse clusters---or whose distance to the nearest centroid exceeds a threshold---are classified as anomalous \cite{chahla2019}.
+
+    \item \textbf{DBSCAN:} Groups weekly profiles based on neighbourhood density. A profile $\mathbf{x}$ is a core point if it has at least \texttt{min\_samples} neighbours within radius $\epsilon$; profiles that are not reachable from any core point are classified as noise and flagged as anomalous \cite{hurst2020}.
+
+    \item \textbf{Local Outlier Factor (LOF):} Computes the local reachability density of each point relative to its $K$ nearest neighbours. The LOF score for a point $\mathbf{x}$ is:
+    \begin{equation}
+    \text{LOF}_K(\mathbf{x}) = \frac{\sum_{\mathbf{o} \in N_K(\mathbf{x})} \frac{\text{lrd}_K(\mathbf{o})}{\text{lrd}_K(\mathbf{x})}}{|N_K(\mathbf{x})|}
+    \label{eq:lof}
+    \end{equation}
+    where $\text{lrd}_K(\mathbf{x})$ is the local reachability density and $N_K(\mathbf{x})$ is the set of $K$ nearest neighbours \cite{hurst2020}. Points with LOF scores significantly greater than 1.0 are flagged as outliers.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Stage 1 (Supervised) Algorithms for Daily Anomaly Detection}
+\label{tab:supervised-compare}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Algorithm}} & \textbf{\textit{Type}} & \textbf{\textit{Key Advantage}} & \textbf{\textit{Key Limitation}} & \textbf{\textit{Complexity}} \\
+\midrule
+\textbf{\textit{SVM}} & Kernel-based & Robust in high-dim.\ spaces & Sensitive to noisy data & $\mathcal{O}(n^2)$--$\mathcal{O}(n^3)$ \\
+\rowcolor{gray!10}
+\textbf{\textit{Decision Tree}} & Tree-based & Interpretable, fast inference & Prone to overfitting & $\mathcal{O}(n \log n)$ \\
+\textbf{\textit{Random Forest}} & Ensemble & Reduces overfitting, robust & Higher memory usage & $\mathcal{O}(T \cdot n \log n)$ \\
+\rowcolor{gray!10}
+\textbf{\textit{KNN}} & Instance-based & No explicit training phase & Slow inference on large data & $\mathcal{O}(n \cdot d)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Stage 2 (Unsupervised) Algorithms for Periodic Anomaly Detection}
+\label{tab:unsupervised-compare}
+\begin{tabularx}{\textwidth}{XXXXX}
+\toprule
+\textbf{\textit{Algorithm}} & \textbf{\textit{Type}} & \textbf{\textit{Key Advantage}} & \textbf{\textit{Key Limitation}} & \textbf{\textit{Cluster Assumption}} \\
+\midrule
+\textbf{\textit{K-Means}} & Partitioning & Fast, scalable & Requires predefined $K$ & Spherical \\
+\rowcolor{gray!10}
+\textbf{\textit{DBSCAN}} & Density-based & No predefined clusters; noise-robust & Sensitive to $\epsilon$ and \texttt{min\_samples} & Arbitrary shape \\
+\textbf{\textit{LOF}} & Density-based & Detects local anomalies & Computationally expensive & Local density \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Data Collection and Feature Engineering}
+
+\subsection{Dataset Description}
+
+The system is trained and evaluated using the Kaggle Smart Meter Anomaly Detection Dataset \cite{kaggle-smartmeter}, a publicly available dataset containing timestamped power consumption readings from residential smart meters. The dataset spans multiple months of readings collected at 15-minute intervals, resulting in 96 data points per day per meter. The dataset includes the following fields:
+
+\begin{table}[htbp]
+\centering
+\caption{Kaggle Smart Meter Dataset Fields and Descriptions}
+\label{tab:dataset-fields}
+\begin{tabularx}{\textwidth}{XXX}
+\toprule
+\textbf{\textit{Field}} & \textbf{\textit{Data Type}} & \textbf{\textit{Description}} \\
+\midrule
+\textbf{\textit{Timestamp}} & DateTime & Date and time of reading (YYYY-MM-DD HH:MM) \\
+\rowcolor{gray!10}
+\textbf{\textit{Consumption (kWh)}} & Float & Energy consumed in the 15-minute interval \\
+\textbf{\textit{Meter ID}} & String & Unique identifier for each meter / appliance \\
+\rowcolor{gray!10}
+\textbf{\textit{Anomaly Label}} & Binary (0/1) & Ground truth anomaly flag (1 = anomalous) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Data Preprocessing Pipeline}
+
+The raw dataset is subjected to the following preprocessing steps before feature extraction:
+
+\begin{enumerate}
+    \item \textbf{Missing Value Handling:} Readings with \texttt{NaN} or physically implausible values (negative kWh, values exceeding 3$\sigma$ of the meter's historical maximum) are identified. Missing readings are imputed using forward-fill for gaps of less than 2 hours and linear interpolation for longer gaps.
+    \item \textbf{Temporal Alignment:} All timestamps are normalised to UTC and rounded to the nearest 15-minute boundary to ensure consistent time indexing across meters.
+    \item \textbf{Hourly Aggregation:} The 15-minute readings are aggregated to hourly means using a non-overlapping rolling window to reduce noise and match the temporal granularity used by the anomaly detection models.
+    \item \textbf{Feature Scaling:} Numerical features are normalised using Min-Max scaling to the range $[0, 1]$ before training supervised classifiers, preventing features with large absolute values from dominating distance-based computations.
+    \item \textbf{Train/Test Split:} The dataset is divided chronologically into 80\% training data (earlier months) and 20\% test data (later months), reflecting the deployment scenario in which models are trained on historical data and evaluated on future readings.
+\end{enumerate}
+
+\section{Model Retraining Strategy}
+
+An inherent challenge in long-term ADS deployment is the gradual degradation of model performance as consumption patterns drift away from the training distribution. New appliances, occupancy changes, and seasonal transitions can all cause a previously accurate model to generate excessive false positives or fail to detect genuine anomalies. To address this, the proposed system implements an iterative retraining pipeline:
+
+\begin{enumerate}
+    \item At the end of each calendar month, the smart meter's data collection module compiles the month's consumption readings into a compressed archive and transmits it to the nearest data aggregator via the NAN.
+    \item The data aggregator maintains a historical data store of all received archives and uses a sliding window of the most recent 12 months' data for retraining.
+    \item The anomaly detection models are retrained on the data aggregator (which has significantly more computational resources than the smart meter) using the same algorithm selection procedure as the initial training phase.
+    \item The retrained models are evaluated on a held-out validation set. If the retrained model's performance exceeds the current deployed model by a predefined threshold (e.g., $\geq$1\% improvement in F1-score), the retrained model is packaged and transmitted back to the smart meter.
+    \item The smart meter receives the updated model files and loads them, replacing the old model for subsequent anomaly detection inference.
+\end{enumerate}
+
+Two data management strategies are supported: (a)~retraining exclusively on newly collected data to emphasise recent consumption patterns, and (b)~retraining on a blend of new and historical data to preserve generalisation across seasonal cycles.
+
+\section{Chapter Summary}
+
+This chapter has presented the complete research methodology and system architecture for the proposed embedded anomaly power consumption detection system. The quantitative experimental design, the four-phase research process, and the detailed architecture of all system components---firewall, MQTT communication, two-stage ML detection engine, and Bokeh dashboard---have been described. The mathematical formulations of the six candidate ML algorithms have been provided, and the data preprocessing pipeline has been defined. The iterative model retraining strategy for long-term operational sustainability has also been documented. Chapter~4 presents the concrete implementation details, experimental results, and a comparative performance analysis.
